@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Programa de Ideias</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eceff3; --surface:#ffffff; --ink:#14171c; --muted:#5d6672; --line:#e0e4ea; --track:#e8ebf0;
+  --accent:#c8102e; --good:#0f8a52; --bad:#c8102e; --meta:#6b7480; --neutral:#55677e; --warn:#b7791f;
+  --head:#12151a; --head-ink:#ffffff; --head-line:#2a2f37; --chip:#f1f3f6;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d0f12; --surface:#171a1f; --ink:#eceef2; --muted:#9aa3af; --line:#272c34; --track:#232830;
+  --accent:#ff4d62; --good:#34c37e; --bad:#ff5468; --meta:#9aa3af; --neutral:#8aa0bd; --warn:#e3b14f;
+  --head:#07080a; --head-line:#262a31; --chip:#1f2329; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0d0f12; --surface:#171a1f; --ink:#eceef2; --muted:#9aa3af; --line:#272c34; --track:#232830;
+  --accent:#ff4d62; --good:#34c37e; --bad:#ff5468; --meta:#9aa3af; --neutral:#8aa0bd; --warn:#e3b14f;
+  --head:#07080a; --head-line:#262a31; --chip:#1f2329; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.4;
+  padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{background:var(--head);color:var(--head-ink);border-radius:12px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;overflow:hidden;padding:0 18px 0 0}
+.top .id{display:flex;align-items:center;gap:16px;padding:14px 0}
+.top .bl{width:8px;align-self:stretch;background:var(--accent);flex:none}
+.aps{font-size:38px;font-weight:800;line-height:1;letter-spacing:.01em;color:#e8253c}
+.top h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:2px 0 0;font-size:12px;color:#aab2bd}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrl label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#aab2bd;display:flex;gap:6px;align-items:center}
+.ctrl select,.ctrl button{background:#1d2128;color:#fff;border:1px solid var(--head-line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.ctrl button:hover,.ctrl select:hover{border-color:#4a525e}
+.seg{display:inline-flex;background:#1d2128;border:1px solid var(--head-line);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:6px;color:#cbd2db}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+/* cards */
+.report{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.ch{margin:0;font-size:17px;font-weight:700;letter-spacing:-.005em}
+.card .sub{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.tog{display:inline-flex;background:var(--chip);border-radius:8px;padding:2px;border:1px solid var(--line)}
+.tog button{border:0;background:transparent;padding:4px 12px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:600}
+.tog button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.sec{display:flex;align-items:baseline;gap:10px;margin:8px 2px -4px}
+.sec h3{margin:0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;min-width:0}
+.kpi .kb{min-width:0}
+.kl{font-size:12px;color:var(--muted);font-weight:500}
+.kv{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em;margin:1px 0;white-space:nowrap}
+.ks{font-size:11.5px;color:var(--muted)}
+.up{color:var(--good);font-weight:600}.dn{color:var(--bad);font-weight:600}
+.ring{width:58px;height:58px;flex:none}
+.rtrack{fill:none;stroke:var(--track);stroke-width:6}
+.rarc{fill:none;stroke-width:6;stroke-linecap:round}
+.rtxt{font-size:12px;font-weight:700;fill:var(--ink)}
+.kpi.n{border-left:4px solid var(--neutral);align-items:flex-start}
+.kpi.n .kv{font-size:23px}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:.07em;font-weight:700;text-transform:uppercase;background:var(--neutral);color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+:root[data-theme="dark"] .tag{color:#0d0f12}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag{color:#0d0f12}}
+
+/* grids */
+.row2{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:14px}
+.twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.twin h4{margin:0 0 2px;font-size:13px;font-weight:700}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.gm{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+@media (max-width:1000px){.row2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.twin{grid-template-columns:minmax(0,1fr)}}
+
+/* charts */
+.cw{position:relative;width:100%}
+.cw svg{display:block;width:100%;height:auto;overflow:visible}
+.ax{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.grid{stroke:var(--line);stroke-width:1}
+.metaln{stroke:var(--meta);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.realln{stroke:var(--accent);stroke-width:2.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dot{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.endl{font-weight:700;font-size:15px;fill:var(--accent)}
+.metal{fill:var(--meta);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--head);color:#fff;font-size:12px;border-radius:8px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap;z-index:3;display:none}
+.tip b{display:block;margin-bottom:3px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dash{width:16px;height:0;border-top:2px dashed var(--meta);border-radius:0;vertical-align:3px}
+
+/* attainment */
+.att{display:flex;flex-direction:column;gap:11px;margin-top:8px}
+.ar{display:grid;grid-template-columns:minmax(100px,1.4fr) 2.2fr 46px;gap:10px;align-items:center;font-size:12.5px}
+.ar .nm{overflow-wrap:anywhere}
+.bar{height:9px;background:var(--track);border-radius:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.ar .pc{text-align:right;font-weight:700}
+
+/* mini multiples */
+.mm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);min-width:0}
+.mm h4{margin:0 0 2px;font-size:14px;font-weight:700}
+.mm p{margin:0 0 4px;font-size:11px;color:var(--muted)}
+
+/* lists */
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tr{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr auto;gap:10px;align-items:center;font-size:12.5px}
+.tr .bar i{background:var(--neutral)}
+.tr .v{font-weight:600;text-align:right;white-space:nowrap}
+.top5{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.top5 td,.top5 th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.top5 th,.qt th,table.t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.top5 .r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
+.fun{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.fs{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--chip);font-size:12.5px}
+.fs b{font-size:16px}
+.fs small{color:var(--muted);display:block;font-size:11px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:8px}
+.in{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.in h4{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.in p{margin:0;font-size:13px;color:var(--muted)}
+.in p b{color:var(--ink)}
+.dot6{width:8px;height:8px;border-radius:50%;flex:none}
+.dg{background:var(--good)}.dr{background:var(--bad)}.dw{background:var(--warn)}.dn2{background:var(--neutral)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--chip);color:var(--muted);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer;font-weight:600}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+table.t th{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.r,table.t th.r{text-align:right;white-space:nowrap}
+.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:420px;color:var(--muted)}
+.st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;white-space:nowrap}
+.st.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.st.wa{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.st.pe{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.st.na{background:var(--chip);color:var(--muted)}
+.foot{font-size:11.5px;color:var(--muted);text-align:center;padding:4px 8px}
+.qt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.qt th{text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+.qt th:first-child,.qt td:first-child{text-align:left}
+.qt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+@media (max-width:520px){.top h1{font-size:19px}.kv{font-size:23px}.ar{grid-template-columns:minmax(90px,1.2fr) 2fr 44px}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="id">
+      <div class="bl"></div>
+      <div class="aps" aria-label="APS">APS</div>
+      <div>
+        <h1>Painel de Indicadores · Programa de Ideias</h1>
+        <p>AGCO · controle de metas 2026 · <span id="refNote"></span></p>
+        <p id="dataSrc"></p>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label>Até o mês <select id="selM" aria-label="Mês de referência"></select></label>
+      <div class="seg" role="group" aria-label="Moeda">
+        <button id="bBRL" aria-pressed="true">R$</button><button id="bUSD" aria-pressed="false">US$</button>
+      </div>
+      <button id="bUp" aria-label="Atualizar com a planilha">Atualizar planilha</button>
+      <button id="bReset" hidden aria-label="Voltar aos dados originais">Dados originais</button>
+      <input id="file" type="file" accept=".xlsx,.xlsm" hidden>
+      <button id="bTheme" aria-label="Alternar tema claro e escuro">Tema</button>
+    </div>
+  </header>
+
+  <main class="report" id="report">
+    <section class="kpis" id="hero"></section>
+
+    <section class="row2">
+      <div class="card">
+        <div class="hd"><div><h2 class="ch">Evolução acumulada</h2><p class="sub">Realizado × meta acumulada, mês a mês</p></div></div>
+        <div class="twin">
+          <div><h4>Ideias</h4><div class="cw" id="lcI"></div></div>
+          <div><h4>Saving <span class="sub" id="curSub"></span></h4><div class="cw" id="lcS"></div></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Realizado</span><span><i class="dash"></i>Meta</span></div>
+      </div>
+      <div class="card">
+        <h2 class="ch">Atingimento da meta</h2>
+        <p class="sub">Realizado ÷ meta até o mês escolhido; processos ÷ 100%</p>
+        <div class="att" id="att"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd">
+        <div><h2 class="ch">Indicadores mensais</h2><p class="sub">Verde atingiu a meta do mês, vermelho ficou abaixo, azul-acinzentado sem meta definida</p></div>
+        <div class="tog" role="group" aria-label="Modo"><button id="mMes" aria-pressed="true">Mensal</button><button id="mAc" aria-pressed="false">Acumulado</button></div>
+      </div>
+      <div class="gm" id="mm"></div>
+      <div class="legend"><span><i style="background:var(--good)"></i>Atingiu meta</span><span><i style="background:var(--bad)"></i>Abaixo da meta</span><span><i style="background:var(--neutral)"></i>Sem meta</span><span><i class="dash"></i>Meta</span></div>
+    </section>
+  </main>
+
+  <div class="sec"><h3>Detalhamento</h3></div>
+  <section class="kpis" id="kpisN"></section>
+
+  <section class="card plain"><h2 class="ch">Análise do ano</h2><p class="sub">Leitura do que os números mostram</p><div class="ins" id="ins"></div></section>
+
+  <section class="g3">
+    <div class="card plain"><h2 class="ch">Saving por time</h2><p class="sub">Saving validado até o mês escolhido</p><div class="rows" id="teams"></div></div>
+    <div class="card plain"><h2 class="ch">Concentração do saving</h2><p class="sub">Cinco maiores ideias e % acumulado do total</p><div class="scroll"><table class="top5" id="top5"></table></div></div>
+    <div class="card plain"><h2 class="ch">Funil das ideias</h2><p class="sub">Do registro ao pagamento</p><div class="fun" id="fun"></div></div>
+  </section>
+
+  <section class="card plain">
+    <h2 class="ch">Trimestres</h2><p class="sub">Meta × realizado por trimestre, ano completo</p>
+    <div class="scroll"><table class="qt" id="qt"></table></div>
+  </section>
+
+  <section class="card plain">
+    <div class="hd">
+      <div><h2 class="ch">Ideias aprovadas</h2><p class="sub">Todas as ideias da aba “Ideias aprovadas”, com situação de validação e pagamento</p></div>
+      <div class="chips" id="chips" role="group" aria-label="Filtro de situação"></div>
+    </div>
+    <div class="scroll"><table class="t" id="tbl"></table></div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MI=['J','F','M','A','M','J','J','A','S','O','N','D'];
+let FX,META_SAV_ANO,META_ID_ANO,LAST_ID,LM,metaSavM,metaIdM,realIdM,IDEAS,savM,cntM,cumSavM,cumMetaSav,cumMetaId,cumCnt,cumIdM;
+const MARK='painelIdeiasDados2026';
+const DEFAULT={fx:5.6607,metaSavAno:1972424.7,metaIdAno:3432,
+ metaSavM:[0,98621.235,98621.235,98621.235,98621.235,197242.47,197242.47,197242.47,197242.47,197242.47,295863.705,295863.705],
+ metaIdM:[0,312,312,312,312,312,312,312,312,312,312,312],
+ realIdM:[144,245,221,445,152,624,624,497,442,802,null,null],
+ ideas:[
+{n:1,code:172260,time:'PCP - Manufacturing',sav:816759.0805972771,val:'2026-02-10',pay:'2026-02-28',em:1,desc:'Abertas 12 WTs para salvar as TRMs montadas com o câmbio errado e enviadas para a Argentina.'},
+{n:2,code:130824,time:'Cost reduction',sav:203125.22048,val:'2026-05-29',pay:'2026-06-30',em:1,desc:'Comprar o líquido de arrefecimento (Coolant) diluído, pronto para abastecimento, em vez de concentrado.'},
+{n:3,code:179182,time:'AAPS',sav:56517.4,val:'2026-05-29',pay:'2026-06-30',em:1,desc:'38 tratores de 2024 com vazamento na parte traseira do hidráulico da transmissão, modelos BM.'},
+{n:4,code:184110,time:'MOTMOG',sav:162553.4945766,val:'2026-06-23',pay:'2026-07-30',em:1,desc:'Sistema de ventilação e exaustão eficiente para evitar falhas críticas e desvalorização dos ativos.'},
+{n:5,code:67851,time:'FOCUS',sav:90489.36,val:'2026-06-23',pay:'2026-07-30',em:1,desc:'Unificar a cor das tampas superiores dos tetos dos tratores SAM VT e SAM MF (Mogi) e G4A e G4B (Canoas).'},
+{n:6,code:174295,time:'PCP',sav:10576.1,val:'2026-07-17',pay:'2026-08-30',em:1,desc:'10 rodas 80878620 em estoque, código substituído pelo 80878630 mas falhou no ponto de corte (ECO 59412001).'},
+{n:7,code:127069,time:'PASSEIO',sav:6165.35,val:'2026-07-30',pay:'2026-08-30',em:1,desc:'Padronizar a montagem dos pinos da porta dos modelos SAM e R5 igual aos modelos BT.'},
+{n:8,code:182759,time:'turma do maikinho',sav:2486.7115,val:'2026-07-30',pay:'2026-08-30',em:1,desc:'Substituir batente dos pedais de freio e embreagem dos modelos BM, M1, VB196, 230.'},
+{n:9,code:128393,time:'Estamparia',sav:184237.14391528,val:'2026-08-27',pay:'2026-09-30',em:1,desc:'Reduzir a chapa do programa A0081_1 BMP de 1,9x1500x2300 para 1,9x1500x1800 no kit BM Plataforma.'},
+{n:10,code:164204,time:'Time champions',sav:32079.8486,val:'2026-08-27',pay:'2026-09-30',em:1,desc:'Substituir o conjunto do respiro do tanque hidráulico do SAM VALTRA pelo do VB188.'},
+{n:11,code:187539,time:'Usinagem MOTMOG',sav:80976,val:'2026-09-10',pay:'NA',em:1,desc:'Fluxo de reaproveitamento de paletes dos cabeçotes para abastecer a operação do bloco ACX2317510.'},
+{n:12,code:182616,time:'PCP',sav:53445.6,val:'2026-09-10',pay:'NA',em:1,desc:'Usar o pneu 487539M1 (transferido de Canoas) no lugar do 289012, evitando compra sugerida de 24 pneus no MRP.'},
+{n:13,code:140176,time:'Boas ideias pátio',sav:5084.1781,val:'2026-09-10',pay:'2026-09-30',em:1,desc:'Retirada de itens da montagem da buzina do SAM VALTRA e MF.'},
+{n:14,code:188972,time:'Time champions',sav:102946.68,val:'2026-09-15',pay:'2026-10-30',em:1,desc:'130 embalagens em fluxo do contrapeso 4349427M2 que necessitavam reforma.'},
+{n:15,code:183481,time:'Qualidade Sprayer',sav:6386.764383193742,val:'2026-10-30',pay:'2026-11-30',em:1,desc:'Alicate para corte uniforme das mangueiras pneumáticas e teste de vazamento com borrifador nos gates.'},
+{n:16,code:183518,time:'Sprayer 2021',sav:3037.32,val:'2026-10-30',pay:'2026-11-30',em:1,desc:'Reutilização de água no retrabalho do pulverizador.'},
+{n:17,code:189887,time:'Lean Mogi',sav:93671.95,val:'2026-11-19',pay:null,em:0,desc:'Seis Sigma aplicado a 14 PNs sucateados por 7 modos de falha; em 2026 não houve mais perdas relacionadas.'},
+{n:18,code:154159,time:'Pintando o 7',sav:70292.45,val:'2026-11-19',pay:'2026-11-24',em:1,desc:'Solicitado ao fornecedor o envio de um conjunto de PNs sem pintura.'},
+{n:19,code:183134,time:'USINAGEM 4.0',sav:28479.39,val:null,pay:null,em:0,desc:'Substituição da broca de ponta corodril (fornecedor Sandvik, item 870-1800-18-KM-3234).'},
+{n:20,code:170515,time:'Destruidores',sav:8919.54,val:null,pay:null,em:0,desc:'Fixador soldado de pino Tucker trocado por parafuso, pela fragilidade do pino e redução de custo.'},
+{n:21,code:184002,time:'Time champions',sav:5594.83,val:null,pay:null,em:0,desc:'Reduzir o óleo hidráulico Tellus no trator S3-23 de 170 para 145 litros, evitando retorno pelo respiro.'}
+]};
+const vm=i=>i.val?+i.val.slice(5,7)-1:null;
+const pm=i=>(i.pay&&i.pay!=='NA')?+i.pay.slice(5,7)-1:null;
+const cum=a=>{let s=0;return a.map(v=>s+=(v||0));};
+function applyData(d){
+  FX=d.fx;META_SAV_ANO=d.metaSavAno;META_ID_ANO=d.metaIdAno;metaSavM=d.metaSavM;metaIdM=d.metaIdM;realIdM=d.realIdM;IDEAS=d.ideas;
+  LAST_ID=-1;realIdM.forEach((v,k)=>{if(v!=null)LAST_ID=k;});
+  savM=MES.map((_,m)=>IDEAS.filter(i=>vm(i)===m).reduce((a,i)=>a+i.sav,0));
+  cntM=MES.map((_,m)=>IDEAS.filter(i=>vm(i)===m).length);
+  cumSavM=cum(savM);cumMetaSav=cum(metaSavM);cumMetaId=cum(metaIdM);cumCnt=cum(cntM);
+  cumIdM=(()=>{let s=0;return realIdM.map(v=>v==null?null:(s+=v));})();
+  const mv=IDEAS.map(vm).filter(x=>x!==null);
+  LM=Math.max(LAST_ID,mv.length?Math.max(...mv):0);
+}
+function parseWB(wb){
+  const st=wb.Sheets['Status'], ia=wb.Sheets['Ideias aprovadas'];
+  if(!st||!ia) throw new Error('não encontrei as abas "Status" e "Ideias aprovadas"');
+  const g=(ws,a)=>{const c=ws[a];return c?c.v:undefined;};
+  const num=v=>typeof v==='number'?v:null;
+  const iso=v=>typeof v==='number'?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):null;
+  const metaSavM=[],cumId=[],realIdM=[];
+  for(let r=5;r<=16;r++)metaSavM.push(num(g(st,'E'+r))||0);
+  for(let r=26;r<=37;r++){cumId.push(num(g(st,'E'+r))||0);realIdM.push(num(g(st,'F'+r)));}
+  const metaIdM=cumId.map((v,k)=>k?v-cumId[k-1]:v);
+  const fx=num(g(st,'G1'))||5.6607;
+  const metaSavAno=num(g(st,'E18'))||metaSavM.reduce((a,b)=>a+b,0);
+  const metaIdAno=num(g(st,'E39'))||cumId[11];
+  const last=XLSX.utils.decode_range(ia['!ref']).e.r+1;
+  const ideas=[];
+  for(let r=5;r<=last;r++){
+    const sav=g(ia,'F'+r);
+    if(typeof sav!=='number')continue;
+    const n=g(ia,'B'+r),h=g(ia,'H'+r);
+    ideas.push({n:typeof n==='number'?n:ideas.length+1,code:g(ia,'C'+r)||'',time:String(g(ia,'D'+r)||'').trim(),sav,
+      val:iso(g(ia,'G'+r)),
+      pay:typeof h==='number'?iso(h):(/^\s*n\/?a\s*$/i.test(String(h||''))?'NA':null),
+      em:/^\s*sim\s*$/i.test(String(g(ia,'I'+r)||''))?1:0,
+      desc:String(g(ia,'E'+r)||'').trim()});
+  }
+  if(!ideas.length) throw new Error('nenhuma ideia encontrada na aba "Ideias aprovadas"');
+  return {fx,metaSavAno,metaIdAno,metaSavM,metaIdM,realIdM,ideas};
+}
+
+let SRC=null;
+applyData(DEFAULT);
+try{const sv=JSON.parse(localStorage.getItem(MARK));if(sv&&sv.data){applyData(sv.data);SRC={file:sv.file,when:sv.when};}}catch(e){applyData(DEFAULT);SRC=null;}
+
+const S={m:LM,cur:'BRL',mode:'mes',flt:'todas'};
+const $=s=>document.querySelector(s);
+const pt=(n,d=0)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cv=v=>S.cur==='USD'?v/FX:v;
+const pre=()=>S.cur==='USD'?'US$ ':'R$ ';
+function fmtC(x,full){const p=pre(),a=Math.abs(x);
+  if(full)return p+pt(x,0);
+  if(a>=1e6)return p+pt(x/1e6,2)+' mi';
+  if(a>=1e5)return p+pt(x/1e3,0)+' mil';
+  if(a>=1e3)return p+pt(x/1e3,1)+' mil';
+  return p+pt(x,0);}
+const money=(v,full)=>fmtC(cv(v),full);
+const axisC=x=>{const a=Math.abs(x);return a>=1e6?pt(x/1e6,1)+' mi':a>=1e3?pt(x/1e3,0)+' mil':pt(x,0);};
+const dlt=p=>{const d=Math.round(p-100);return d>=0?`<span class="up">▲ +${d}% vs. meta</span>`:`<span class="dn">▼ −${Math.abs(d)}% vs. meta</span>`;};
+const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'—';
+const lim=()=>Math.min(S.m,LAST_ID);
+
+function derive(){
+  const m=S.m, mi=lim();
+  const val=IDEAS.filter(i=>vm(i)!==null&&vm(i)<=m);
+  const sav=cumSavM[m], ideas=cumIdM[mi];
+  const hitS=[];
+  for(let k=1;k<=m;k++) if(metaSavM[k]>0) hitS.push(savM[k]>=metaSavM[k]);
+  const hitI=[];
+  for(let k=1;k<=mi;k++) if(metaIdM[k]>0) hitI.push(realIdM[k]>=metaIdM[k]);
+  const paid=val.filter(i=>pm(i)!==null&&pm(i)<=m);
+  const na=val.filter(i=>i.pay==='NA');
+  const payBase=val.length-na.length;
+  const mails=val.filter(i=>i.em).length;
+  const top=[...val].sort((a,b)=>b.sav-a.sav);
+  const pend=IDEAS.filter(i=>!i.val);
+  return {m,mi,val,sav,ideas,hitS,hitI,paid,na,payBase,mails,top,pend};
+}
+
+/* ---------- hero: metas, meta do ano e gap ---------- */
+function ring(p,small){const r=22,c=2*Math.PI*r,f=Math.min(p,100)/100,col=p>=100?'var(--good)':'var(--bad)';
+  return `<svg viewBox="0 0 56 56" class="ring${small?' s':''}" aria-hidden="true"><circle cx="28" cy="28" r="${r}" class="rtrack"/><circle cx="28" cy="28" r="${r}" class="rarc" stroke="${col}" stroke-dasharray="${f*c} ${c}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle" class="rtxt">${Math.round(p)}%</text></svg>`;}
+function kp(label,p,val,sub){return `<div class="kpi">${ring(p,true)}<div class="kb"><div class="kl">${label}</div><div class="kv num">${val}</div><div class="ks">${sub}</div></div></div>`;}
+function kpiN(label,val,sub){return `<div class="kpi n"><div class="kb"><div class="kl">${label}<span class="tag">novo</span></div><div class="kv num">${val}</div><div class="ks">${sub}</div></div></div>`;}
+function gapTxt(g,f){return `<b class="${g>=0?'up':'dn'}">GAP ${g>=0?'+':'−'}${f(Math.abs(g))}</b>`;}
+function renderHero(D){
+  const pI=D.ideas/cumMetaId[D.mi]*100, pS=D.sav/cumMetaSav[D.m]*100;
+  const pSA=D.sav/META_SAV_ANO*100, pIA=D.ideas/META_ID_ANO*100;
+  const hs=D.hitS.filter(Boolean).length;
+  $('#hero').innerHTML=
+   kp('Ideias · acumulado',pI,pt(D.ideas),`Meta ${pt(cumMetaId[D.mi])} · ${dlt(pI)}`)+
+   kp('Saving · acumulado',pS,money(D.sav),`Meta ${money(cumMetaSav[D.m])} · ${dlt(pS)}`)+
+   kp('Saving · meta do ano',pSA,money(D.sav),`Meta ano ${money(META_SAV_ANO,true)}<br>${gapTxt(D.sav-META_SAV_ANO,v=>money(v,true))}`)+
+   kp('Ideias · meta do ano',pIA,pt(D.ideas),`Meta ano ${pt(META_ID_ANO)}<br>${gapTxt(D.ideas-META_ID_ANO,pt)}`)+
+   kp('Meses na meta',D.hitS.length?hs/D.hitS.length*100:0,`${hs} de ${D.hitS.length}`,'saving ≥ meta do mês');
+  const li=S.m>LAST_ID?` · ideias comparadas até ${MES[LAST_ID]}`:'';
+  $('#refNote').textContent=`posição até ${MES[S.m]}/2026${li}`;
+}
+function renderNew(D){
+  const avg=D.val.length?D.sav/D.val.length:0;
+  const perIdea=D.ideas?D.sav/D.ideas:0;
+  const t1=D.top[0], sh=t1?t1.sav/D.sav*100:0;
+  const pendSav=D.pend.reduce((a,i)=>a+i.sav,0);
+  $('#kpisN').innerHTML=
+   kpiN('Saving médio por ideia validada',money(avg),`${D.val.length} ideias validadas`)+
+   kpiN('Saving por ideia registrada',fmtC(cv(perIdea),true),`${pt(D.ideas)} ideias registradas`)+
+   kpiN('Peso da maior ideia',pt(sh,0)+'%',t1?`#${t1.n} ${t1.time} · ${money(t1.sav)}`:'—')+
+   kpiN('Em validação (fora do saving)',money(pendSav),`${D.pend.length} ideias sem data de validação`);
+}
+
+/* ---------- line charts ---------- */
+function niceTicks(max,n=4){const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw)));
+  const st=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw);return Array.from({length:n+1},(_,k)=>k*st);}
+function lineChart(el,isI){
+  const W=Math.max(280,el.clientWidth),H=W<520?240:280,uid=isI?'I':'S';
+  const f=isI?(v=>v):cv;
+  const real=isI?cumIdM.map((v,k)=>k<=lim()?v:null):cumSavM.map((v,k)=>k<=S.m?v:null);
+  const meta=isI?cumMetaId:cumMetaSav;
+  const R=real.map(v=>v==null?null:f(v)), M=meta.map(f);
+  const mx=Math.max(...M,...R.filter(v=>v!=null))*1.1;
+  const tk=niceTicks(mx),top=tk[tk.length-1];
+  const l=W<520?44:52,r=W<520?56:66,t=30,b=26,iw=W-l-r,ih=H-t-b;
+  const X=k=>l+iw*k/11,Y=v=>t+ih-ih*v/top;
+  const fmt=isI?(v=>pt(v)):(v=>axisC(v));
+  let g='';
+  tk.forEach(v=>{g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;});
+  MES.forEach((n,k)=>{g+=`<text class="ax" x="${X(k)}" y="${H-6}" text-anchor="middle">${W<560?MI[k]:n}</text>`;});
+  const pts=R.map((v,k)=>v==null?null:[X(k),Y(v)]).filter(Boolean);
+  const line=pts.map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=pts.length?line+` L${pts[pts.length-1][0].toFixed(1)} ${Y(0)} L${pts[0][0].toFixed(1)} ${Y(0)} Z`:'';
+  const mline=M.map((v,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const last=pts[pts.length-1], lastV=R.filter(v=>v!=null).pop();
+  const dots=pts.map(p=>`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="3.4"/>`).join('');
+  const endLbl=last?`<text class="endl" x="${Math.min(last[0],W-r)}" y="${last[1]-12}" text-anchor="middle">${isI?pt(lastV):fmtC(lastV)}</text>`:'';
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução acumulada de ${isI?'ideias':'saving'}, realizado e meta">
+    <defs><linearGradient id="ga${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".26"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${g}<path d="${area}" fill="url(#ga${uid})"/><path class="metaln" d="${mline}"/><path class="realln" d="${line}"/>${dots}${endLbl}
+    <circle cx="${X(11)}" cy="${Y(M[11])}" r="4" fill="var(--meta)"/>
+    <text class="metal" x="${X(11)+9}" y="${Y(M[11])-1}">Meta</text><text class="metal" x="${X(11)+9}" y="${Y(M[11])+12}" style="font-weight:700">${isI?pt(M[11]):fmtC(M[11])}</text>
+    <line class="grid gl" y1="${t}" y2="${t+ih}" style="display:none;stroke:var(--meta)"/>
+    <rect class="ov" x="${l}" y="${t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip"></div>`;
+  const ov=el.querySelector('.ov'),gl=el.querySelector('.gl'),tip=el.querySelector('.tip');
+  const move=e=>{const rc=el.getBoundingClientRect(),sc=W/rc.width;
+    const x=(e.clientX-rc.left)*sc;let k=Math.round((x-l)/iw*11);k=Math.max(0,Math.min(11,k));
+    gl.setAttribute('x1',X(k));gl.setAttribute('x2',X(k));gl.style.display='';
+    const rv=R[k],mv=M[k];
+    const ff=isI?(v=>pt(v)):(v=>fmtC(v,true));
+    const diff=rv==null?'—':(rv-mv>=0?'+':'−')+ff(Math.abs(rv-mv));
+    tip.innerHTML=`<b>${MES[k]}</b><div class="r"><span>Realizado</span><span>${rv==null?'sem lançamento':ff(rv)}</span></div><div class="r"><span>Meta</span><span>${ff(mv)}</span></div><div class="r"><span>Diferença</span><span>${diff}</span></div>`;
+    tip.style.display='block';
+    const tw=tip.offsetWidth,px=X(k)/sc;tip.style.left=Math.max(0,Math.min(rc.width-tw,px-tw/2))+'px';tip.style.top='4px';};
+  ov.addEventListener('pointermove',move);ov.addEventListener('pointerdown',move);
+  ov.addEventListener('pointerleave',()=>{gl.style.display='none';tip.style.display='none';});
+}
+function renderLines(){lineChart($('#lcI'),true);lineChart($('#lcS'),false);}
+
+/* ---------- attainment ---------- */
+function renderAtt(D){
+  const hs=D.hitS.filter(Boolean).length;
+  const rows=[
+   ['Ideias · acumulado',D.ideas/cumMetaId[D.mi]*100],
+   ['Saving · acumulado',D.sav/cumMetaSav[D.m]*100],
+   ['Ideias · meta anual',D.ideas/META_ID_ANO*100],
+   ['Saving · meta anual',D.sav/META_SAV_ANO*100],
+   ['Meses na meta · saving',D.hitS.length?hs/D.hitS.length*100:0],
+   ['Ideias pagas',D.payBase?D.paid.length/D.payBase*100:0],
+   ['E-mails enviados',D.val.length?D.mails/D.val.length*100:0]
+  ].sort((a,b)=>b[1]-a[1]);
+  const mx=Math.max(120,...rows.map(r=>r[1]));
+  $('#att').innerHTML=rows.map(([n,p])=>`<div class="ar"><span class="nm">${n}</span><div class="bar"><i style="width:${p/mx*100}%;background:${p>=100?'var(--good)':'var(--bad)'}"></i></div><span class="pc num" style="color:${p>=100?'var(--good)':'var(--bad)'}">${Math.round(p)}%</span></div>`).join('')+
+   `<p class="sub" style="margin-top:2px">“Ideias pagas” desconsidera as ${D.na.length} ideias com pagamento N/A.</p>`;
+}
+
+/* ---------- small multiples ---------- */
+function barChart(el,o){
+  const W=Math.max(150,el.clientWidth),H=140,l=4,r=4,t=18,b=16,iw=W-l-r,ih=H-t-b,n=12,sl=iw/n,bw=sl*.62;
+  const all=[...o.vals.filter(v=>v!=null),...(o.meta||[]).filter(v=>v!=null)];
+  const mx=Math.max(...all,1)*1.12,Y=v=>t+ih-ih*v/mx;
+  let s='',lastK=-1;o.vals.forEach((v,k)=>{if(v!=null)lastK=k;});
+  s+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${t+ih}" y2="${t+ih}"/>`;
+  o.vals.forEach((v,k)=>{const cx=l+sl*k+sl/2;
+    s+=`<text class="ax" style="font-size:9.5px" x="${cx}" y="${H-3}" text-anchor="middle">${MI[k]}</text>`;
+    if(v==null)return;
+    const mv=o.meta?o.meta[k]:null;
+    const col=o.meta?(v>=mv?'var(--good)':'var(--bad)'):'var(--neutral)';
+    const h=Math.max(0,ih*v/mx);
+    s+=`<rect x="${cx-bw/2}" y="${t+ih-h}" width="${bw}" height="${h}" rx="1.5" fill="${col}"><title>${MES[k]}: ${o.fmt(v,true)}${mv!=null?' · meta '+o.fmt(mv,true):''}</title></rect>`;});
+  if(o.meta){const pl=o.meta.map((v,k)=>(k?'L':'M')+(l+sl*k+sl/2).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    s+=`<path class="metaln" style="stroke-width:1.3" d="${pl}"/>`;}
+  if(lastK>=0){const v=o.vals[lastK],cx=l+sl*lastK+sl/2;
+    s+=`<text class="ax" style="font-weight:700;fill:var(--ink);font-size:10.5px" x="${Math.min(cx,W-16)}" y="${Y(v)-5}" text-anchor="middle">${o.fmt(v)}</text>`;}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${s}</svg>`;
+}
+function renderMM(D){
+  const m=D.m,mi=D.mi,ac=S.mode==='ac';
+  const cut=(a,L)=>a.map((v,k)=>k<=L?v:null);
+  const defs=[
+   {t:'Ideias',p:ac?'registradas, acumulado':'registradas no mês',
+    vals:cut(ac?cumIdM:realIdM,mi),meta:ac?cumMetaId:metaIdM,fmt:v=>pt(v)},
+   {t:'Saving',p:ac?'validado, acumulado':'validado no mês',
+    vals:cut(ac?cumSavM.map(cv):savM.map(cv),m),meta:(ac?cumMetaSav:metaSavM).map(cv),fmt:(v,full)=>fmtC(v,full)},
+   {t:'Ideias validadas',p:ac?'com saving validado, acumulado':'com saving validado no mês',
+    vals:cut(ac?cumCnt:cntM,m),meta:null,fmt:v=>pt(v)},
+   {t:'Saving por ideia validada',p:ac?'média acumulada':'média do mês (sem validação = vazio)',
+    vals:(ac?cumSavM.map((v,k)=>cumCnt[k]?cv(v/cumCnt[k]):null):savM.map((v,k)=>cntM[k]?cv(v/cntM[k]):null)).map((v,k)=>k<=m?v:null),meta:null,fmt:(v,full)=>fmtC(v,full)}
+  ];
+  $('#mm').innerHTML=defs.map((d,i)=>`<div class="mm"><h4>${d.t}</h4><p>${d.p}</p><div class="cw" id="mm${i}"></div></div>`).join('');
+  defs.forEach((d,i)=>barChart($('#mm'+i),{...d,label:d.t+' por mês'}));
+}
+
+/* ---------- detalhamento ---------- */
+function renderTeams(D){
+  const map={};D.val.forEach(i=>{map[i.time]=(map[i.time]||0)+i.sav;});
+  let arr=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const shown=arr.slice(0,7),rest=arr.slice(7);
+  if(rest.length)shown.push([`Demais (${rest.length} times)`,rest.reduce((a,x)=>a+x[1],0)]);
+  const mx=Math.max(...shown.map(x=>x[1]),1);
+  $('#teams').innerHTML=shown.map(([n,v])=>`<div class="tr"><span>${n}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span class="v num">${money(v)}</span></div>`).join('')+
+  `<p class="sub">“PCP” e “PCP - Manufacturing” aparecem como times separados, como na planilha.</p>`;
+}
+function renderTop(D){
+  let c=0;
+  $('#top5').innerHTML=`<tr><th>#</th><th>Time</th><th class="r">Saving</th><th class="r">% total</th><th class="r">Acum.</th></tr>`+
+  D.top.slice(0,5).map(i=>{c+=i.sav;return `<tr><td>${i.n}</td><td>${i.time}</td><td class="r num">${money(i.sav)}</td><td class="r num">${pt(i.sav/D.sav*100,1)}%</td><td class="r num"><b>${pt(c/D.sav*100,0)}%</b></td></tr>`;}).join('');
+}
+function renderFun(D){
+  const st=(a,b,c)=>`<div class="fs"><div>${a}<small>${b}</small></div><b class="num">${c}</b></div>`;
+  $('#fun').innerHTML=
+   st('Ideias registradas','volume até o mês',pt(D.ideas))+
+   st('Com saving validado','ideias aprovadas',D.val.length)+
+   st('E-mail enviado','comunicação ao autor',D.mails)+
+   st('Pagas','data de pagamento preenchida',D.paid.length)+
+   st('Pagamento N/A','sem pagamento previsto',D.na.length)+
+   st('Validada, sem pagamento',D.val.filter(i=>i.pay===null).map(i=>'#'+i.n+' '+i.time).join(', ')||'nenhuma',D.val.filter(i=>i.pay===null).length)+
+   st('Em validação',`${money(D.pend.reduce((a,i)=>a+i.sav,0))} ainda fora do saving`,D.pend.length);
+}
+function renderQT(){
+  const Q=[[0,1,2],[3,4,5],[6,7,8],[9,10,11]];
+  const sum=(a,ix)=>ix.reduce((s,k)=>s+(a[k]||0),0);
+  const rows=Q.map((ix,qi)=>{
+    const ms=sum(metaSavM,ix),rs=sum(savM,ix),mi=sum(metaIdM,ix),ri=ix.filter(k=>realIdM[k]!=null).length?sum(realIdM,ix):null;
+    const part=ix.some(k=>realIdM[k]==null);
+    const ps=rs/ms*100,pi=ri==null?null:ri/mi*100;
+    const c=p=>p>=100?'up':'dn';
+    return `<tr><td><b>T${qi+1}</b> <span class="ax">${MES[ix[0]]}–${MES[ix[2]]}</span></td><td class="num">${money(ms)}</td><td class="num">${money(rs)}</td><td class="num ${c(ps)}">${pt(ps,0)}%</td><td class="num">${pt(mi)}</td><td class="num">${ri==null?'—':pt(ri)}</td><td class="num ${pi==null?'':c(pi)}">${pi==null?'—':pt(pi,0)+'%'}${part?' <span class="ax">parcial</span>':''}</td></tr>`;}).join('');
+  $('#qt').innerHTML=`<tr><th>Trimestre</th><th>Meta saving</th><th>Saving</th><th>%</th><th>Meta ideias</th><th>Ideias</th><th>%</th></tr>`+rows;
+}
+function renderIns(){
+  const ok=IDEAS.filter(i=>i.val),pend=IDEAS.filter(i=>!i.val);
+  if(!ok.length){$('#ins').innerHTML='';return;}
+  const tot=cumSavM[LM],pendSav=pend.reduce((a,i)=>a+i.sav,0);
+  const t1=[...ok].sort((a,b)=>b.sav-a.sav)[0],exTop=tot-t1.sav,share=t1.sav/tot*100;
+  const f=Math.max(1,metaSavM.findIndex(v=>v>0)),nM=LM-f+1;
+  const cush=k=>cumSavM[k]-cumMetaSav[k];
+  let abvN=0;for(let k=f;k<=LM;k++)if(cush(k)>=0)abvN++;
+  const below=[];for(let k=f;k<=LM;k++)if(metaSavM[k]>0&&savM[k]<metaSavM[k])below.push(MES[k]);
+  const pos=metaSavM.filter(v=>v>0);
+  const LI=LAST_ID,ratio=cumIdM[LI]/cumMetaId[LI];
+  const abvI=[];for(let k=f;k<=LI;k++)if(cumIdM[k]<cumMetaId[k])abvI.push(MES[k]);
+  let pk=0;realIdM.forEach((v,k)=>{if(v!=null&&v>realIdM[pk])pk=k;});
+  const perPk=savM[pk]/realIdM[pk],perYr=tot/cumIdM[LI];
+  const semPg=ok.filter(i=>i.pay===null),naN=ok.filter(i=>i.pay==='NA').length;
+  const proj=(tot+pendSav)/META_SAV_ANO*100;
+  const miss=[];for(let k=f;k<=LM;k++)if(realIdM[k]==null)miss.push(MES[k]);
+  const I=(c,h,p)=>`<div class="in"><h4><span class="dot6 ${c}"></span>${h}</h4><p>${p}</p></div>`;
+  const out=[];
+  out.push(I(tot>=META_SAV_ANO?'dg':'dw',tot>=META_SAV_ANO?'Meta anual de saving batida':'Meta anual de saving em andamento',
+    `Até ${MES[LM]} o saving validado soma <b>${money(tot,true)}</b>, <b>${pt(tot/META_SAV_ANO*100,1)}%</b> da meta de ${money(META_SAV_ANO,true)}. O acumulado ficou acima da meta acumulada em <b>${abvN} de ${nM}</b> meses.`));
+  out.push(I(share>=30?'dr':'dn2',share>=30?'Dependência de uma única ideia':'Maior ideia do ano',
+    `A ideia #${t1.n} (${t1.time}) vale <b>${pt(share,0)}%</b> do saving. Sem ela o ano estaria em <b>${money(exTop)}</b>, ou <b>${pt(exTop/META_SAV_ANO*100,0)}%</b> da meta.`));
+  out.push(I(cush(LM)<cush(f)?'dw':'dg',cush(LM)<cush(f)?'Folga sobre a meta encolheu':'Folga sobre a meta cresceu',
+    `A diferença entre realizado e meta acumulada era de <b>${money(cush(f))}</b> em ${MES[f]} e está em <b>${money(cush(LM))}</b> em ${MES[LM]}. A meta mensal de saving vai de ${money(Math.min(...pos))} a ${money(Math.max(...pos))}.`));
+  out.push(I(below.length?'dr':'dg',below.length?'Meses abaixo da meta de saving':'Todos os meses na meta de saving',
+    below.length?`<b>${below.length} de ${nM}</b> meses ficaram abaixo da meta do mês: ${below.join(', ')}. Em ${MES[LM]} foram ${money(savM[LM])} contra ${money(metaSavM[LM])} de meta.`:`Os ${nM} meses até ${MES[LM]} atingiram a meta mensal.`));
+  out.push(I(ratio>=1?'dg':'dr',ratio>=1?'Volume de ideias acima do plano':'Volume de ideias abaixo do plano',
+    `<b>${pt(cumIdM[LI])}</b> ideias até ${MES[LI]} contra ${pt(cumMetaId[LI])} de meta acumulada (<b>${pt(ratio*100,0)}%</b>). ${cumIdM[LI]>=META_ID_ANO?`A meta anual de ${pt(META_ID_ANO)} já foi superada.`:`Faltam ${pt(META_ID_ANO-cumIdM[LI])} para a meta anual de ${pt(META_ID_ANO)}.`}${abvI.length?` O realizado ficou abaixo da meta acumulada em ${abvI.join(', ')}.`:''}`));
+  out.push(I(perPk<perYr?'dw':'dn2',perPk<perYr?'Volume não vira saving na mesma proporção':'Mês de maior volume',
+    `${MES[pk]} teve o maior volume do ano (<b>${pt(realIdM[pk])}</b> ideias) e ${money(savM[pk])} validados, cerca de <b>${fmtC(cv(perPk),true)}</b> por ideia. No ano são ${fmtC(cv(perYr),true)} por ideia registrada.`));
+  out.push(I('dn2','Fila de validação e pagamento',
+    `${pend.length?`${pend.length} ideias (${money(pendSav)}) aguardam validação. Se todas entrarem, o ano fecha em <b>${pt(proj,1)}%</b> da meta. `:'Nenhuma ideia aguardando validação. '}${semPg.length?`Validadas sem pagamento: ${semPg.map(i=>'#'+i.n+' '+i.time+' ('+money(i.sav)+')').join(', ')}. `:''}${naN?`${naN} ideias com pagamento N/A.`:''}`));
+  out.push(I(miss.length||LM<11?'dw':'dg',miss.length||LM<11?'Dados incompletos':'Sem pendências de lançamento',
+    `${miss.length?`Sem ideias lançadas na aba Status: ${miss.join(', ')} (a meta de ideias é comparada até ${MES[LI]}). `:''}${LM<11?`${MES[LM+1]} tem meta de ${money(metaSavM[LM+1])} e nenhuma validação até agora.`:''}${!miss.length&&LM>=11?'Todos os meses têm lançamento.':''}`));
+  $('#ins').innerHTML=out.join('');
+}
+function status(i){
+  if(!i.val)return ['pe','Em validação'];
+  if(i.pay==='NA')return ['na','Validada · pgto N/A'];
+  if(i.pay===null)return ['wa','Validada · sem pagamento'];
+  return ['ok','Paga'];
+}
+function renderTbl(){
+  const F={todas:()=>true,pagas:i=>status(i)[1]==='Paga',pend:i=>['wa','na'].includes(status(i)[0]),val:i=>!i.val};
+  const labels={todas:'Todas',pagas:'Pagas',pend:'Validadas sem pagamento',val:'Em validação'};
+  $('#chips').innerHTML=Object.keys(labels).map(k=>`<button data-f="${k}" aria-pressed="${S.flt===k}">${labels[k]} (${IDEAS.filter(F[k]).length})</button>`).join('');
+  const rows=IDEAS.filter(F[S.flt]);
+  $('#tbl').innerHTML=`<tr><th>#</th><th>Time</th><th>Descrição</th><th class="r">Saving</th><th>Validação</th><th>Pagamento</th><th>E-mail</th><th>Situação</th></tr>`+
+   rows.map(i=>{const s=status(i);return `<tr><td>${i.n}</td><td>${i.time}</td><td><div class="desc" title="${i.desc.replace(/"/g,'&quot;')}">${i.desc}</div></td><td class="r num">${money(i.sav,true)}</td><td class="num">${dm(i.val)}</td><td class="num">${i.pay==='NA'?'N/A':dm(i.pay)}</td><td>${i.em?'Sim':'—'}</td><td><span class="st ${s[0]}">${s[1]}</span></td></tr>`;}).join('');
+  $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.flt=b.dataset.f;renderTbl();});
+}
+
+function render(){
+  const D=derive();
+  renderHero(D);renderLines();renderAtt(D);renderMM(D);
+  renderNew(D);renderIns();renderTeams(D);renderTop(D);renderFun(D);renderQT();renderTbl();
+  $('#curSub').textContent=S.cur==='USD'?'· em US$':'· em R$';
+  $('#foot').textContent=`Valores em R$, com opção em US$ pelo câmbio ${pt(FX,4)} da planilha · saving contado pela data de validação financeira · ${IDEAS.filter(i=>!i.val).length} ideias sem data de validação não entram no realizado, conforme a aba Status.`;
+}
+
+/* ---------- controles ---------- */
+const sel=$('#selM');sel.innerHTML=MES.map((n,k)=>`<option value="${k}">${n}</option>`).join('');sel.value=S.m;
+sel.onchange=()=>{S.m=+sel.value;render();};
+const setCur=c=>{S.cur=c;$('#bBRL').setAttribute('aria-pressed',c==='BRL');$('#bUSD').setAttribute('aria-pressed',c==='USD');render();};
+$('#bBRL').onclick=()=>setCur('BRL');$('#bUSD').onclick=()=>setCur('USD');
+const setMode=m=>{S.mode=m;$('#mMes').setAttribute('aria-pressed',m==='mes');$('#mAc').setAttribute('aria-pressed',m==='ac');renderMM(derive());};
+$('#mMes').onclick=()=>setMode('mes');$('#mAc').onclick=()=>setMode('ac');
+$('#bTheme').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';};
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderLines();renderMM(derive());},120);});
+function updSrc(msg,err){
+  const el=$('#dataSrc');
+  if(msg){el.textContent=msg;el.style.color=err?'#ff8a95':'#7fd6a4';return;}
+  el.style.color='';
+  el.textContent=SRC?`Dados: ${SRC.file} · carregado em ${SRC.when}`:'Dados: planilha original (Controle_metas_programa_de_ideias)';
+  $('#bReset').hidden=!SRC;
+}
+$('#bUp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    if(typeof XLSX==='undefined')throw new Error('biblioteca de leitura não carregou, verifique a conexão');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const d=parseWB(wb);
+    applyData(d);S.m=LM;sel.value=S.m;
+    const when=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    SRC={file:f.name,when};
+    try{localStorage.setItem(MARK,JSON.stringify({data:d,file:f.name,when}));}catch(err){}
+    render();updSrc();
+  }catch(err){updSrc('Não consegui ler a planilha: '+err.message,true);}
+  e.target.value='';
+};
+$('#bReset').onclick=()=>{try{localStorage.removeItem(MARK);}catch(e){}applyData(DEFAULT);SRC=null;S.m=LM;sel.value=S.m;render();updSrc();};
+render();updSrc();
+</script>
+
+</body>
+</html>
